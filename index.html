@@ -362,7 +362,7 @@ function renderQ(dir){
   $('cnt').textContent = 'Вопрос ' + n + ' из ' + N;
   var taken = st.answers.filter(function(a,j){return a && j!==i});
   var sel = $('pick'); sel.innerHTML = '';
-  var o = document.createElement('option'); o.value=''; o.textContent='👇 Выберите коллегу'; o.disabled=true; sel.appendChild(o);
+  var o = document.createElement('option'); o.value=''; o.textContent=st.answers[i]?'↩️ Очистить выбор':'👇 Выберите коллегу'; sel.appendChild(o);
   PEOPLE.forEach(function(p){ if (taken.indexOf(p)<0){ var o=document.createElement('option'); o.value=o.textContent=p; sel.appendChild(o);} });
   sel.value = st.answers[i] || '';
   $('e-quiz').textContent = '';
@@ -375,7 +375,7 @@ function renderQ(dir){
     b.className=(isPink(k+1)?'f':'m')+(st.answers[k]?' done':''); b.setAttribute('aria-current', k===i?'true':'false'); b.setAttribute('aria-label','Номер '+(k+1)+(st.answers[k]?', отвечено':''));
     b.onclick=(function(k){return function(){var d=k>st.i?'next':(k<st.i?'prev':''); st.i=k;save();renderQ(d);}})(k); d.appendChild(b); }
 }
-$('pick').onchange = function(){ $('e-quiz').textContent=''; st.answers[st.i] = this.value; save(); var filled = st.answers.filter(Boolean).length; $('bar').style.width=(filled/N*100)+'%'; var db=$('dots').children[st.i]; db.classList.add('done'); db.classList.remove('pop'); void db.offsetWidth; db.classList.add('pop'); };
+$('pick').onchange = function(){ $('e-quiz').textContent=''; var v=this.value; st.answers[st.i] = v || null; save(); var filled = st.answers.filter(Boolean).length; $('bar').style.width=(filled/N*100)+'%'; var db=$('dots').children[st.i]; this.options[0].textContent = v ? '↩️ Очистить выбор' : '👇 Выберите коллегу'; if (!v){ db.classList.remove('done','pop'); return; } db.classList.add('done'); db.classList.remove('pop'); void db.offsetWidth; db.classList.add('pop'); };
 $('b-back').onclick = function(){ if (st.i>0){ st.i--; save(); renderQ('prev'); } };
 $('b-next').onclick = function(){
   if (!st.answers[st.i]) { $('e-quiz').textContent = '👆 Выберите коллегу из списка.'; return; }
